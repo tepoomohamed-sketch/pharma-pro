@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/pharma-saas-v1.html" }
+  ]
+}
