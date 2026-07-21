@@ -1948,6 +1948,83 @@ document.querySelectorAll('.feat-card, .step, .trust-card, .tm-item').forEach(el
   </div><!-- /content -->
 </div><!-- /scApp -->
 
+<!-- ══════════════ ADMIN PANEL ══════════════ -->
+<div id="scAdmin" class="scr">
+<style>
+.adm-wrap{max-width:1100px;margin:0 auto;padding:24px 16px;}
+.adm-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;padding-bottom:18px;border-bottom:1px solid rgba(124,58,237,.2);}
+.adm-hdr h1{font-size:1.4rem;font-weight:700;color:var(--text1);margin:0;}
+.adm-hdr span{font-size:.8rem;color:var(--text3);}
+.adm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:24px;}
+.adm-stat{background:var(--card);border:1px solid rgba(124,58,237,.15);border-radius:14px;padding:18px 20px;}
+.adm-stat .val{font-size:2rem;font-weight:800;color:var(--accent1);line-height:1;}
+.adm-stat .lbl{font-size:.78rem;color:var(--text3);margin-top:6px;}
+.adm-tabs{display:flex;gap:8px;margin-bottom:18px;}
+.adm-tab{padding:8px 20px;border-radius:8px;border:1px solid rgba(124,58,237,.2);background:transparent;color:var(--text2);font-size:.85rem;cursor:pointer;transition:.2s;}
+.adm-tab.on{background:var(--accent1);border-color:var(--accent1);color:#fff;font-weight:700;}
+.adm-pane{display:none;}.adm-pane.on{display:block;}
+.adm-table{width:100%;border-collapse:collapse;}
+.adm-table th{text-align:right;padding:10px 14px;font-size:.78rem;color:var(--text3);border-bottom:1px solid rgba(124,58,237,.1);font-weight:600;}
+.adm-table td{padding:12px 14px;font-size:.84rem;color:var(--text1);border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle;}
+.adm-table tr:hover td{background:rgba(124,58,237,.05);}
+.adm-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;}
+.badge-pending{background:rgba(251,191,36,.15);color:#f6ad55;}
+.badge-active{background:rgba(72,187,120,.15);color:#48bb78;}
+.badge-suspended{background:rgba(229,62,62,.15);color:#e53e3e;}
+.adm-btn-sm{padding:5px 12px;border-radius:7px;border:none;font-size:.75rem;font-weight:600;cursor:pointer;transition:.2s;}
+.adm-btn-approve{background:rgba(72,187,120,.15);color:#48bb78;border:1px solid rgba(72,187,120,.3);}
+.adm-btn-approve:hover{background:rgba(72,187,120,.3);}
+.adm-btn-reject{background:rgba(229,62,62,.1);color:#e53e3e;border:1px solid rgba(229,62,62,.3);}
+.adm-btn-reject:hover{background:rgba(229,62,62,.25);}
+.adm-btn-suspend{background:rgba(251,191,36,.1);color:#f6ad55;border:1px solid rgba(251,191,36,.3);}
+.adm-btn-suspend:hover{background:rgba(251,191,36,.25);}
+.adm-btn-delete{background:rgba(229,62,62,.1);color:#e53e3e;border:1px solid rgba(229,62,62,.3);}
+.adm-btn-delete:hover{background:rgba(229,62,62,.3);}
+.adm-empty{text-align:center;padding:40px;color:var(--text3);font-size:.9rem;}
+.adm-card{background:var(--card);border:1px solid rgba(124,58,237,.12);border-radius:14px;overflow:hidden;}
+</style>
+<div class="adm-wrap">
+  <!-- Header -->
+  <div class="adm-hdr">
+    <div>
+      <h1>🛡️ PharmaPro — لوحة إدارة الحسابات</h1>
+      <span id="admSubtitle">مرحباً أدمن</span>
+    </div>
+    <button class="btn" style="background:rgba(229,62,62,.1);color:#e53e3e;border:1px solid rgba(229,62,62,.3);font-size:.82rem;" onclick="doLogout()">🚪 تسجيل الخروج</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="adm-stats">
+    <div class="adm-stat"><div class="val" id="admStatTotal">—</div><div class="lbl">إجمالي الحسابات</div></div>
+    <div class="adm-stat"><div class="val" id="admStatActive" style="color:#48bb78;">—</div><div class="lbl">حسابات نشطة</div></div>
+    <div class="adm-stat"><div class="val" id="admStatPending" style="color:#f6ad55;">—</div><div class="lbl">طلبات معلقة</div></div>
+    <div class="adm-stat"><div class="val" id="admStatSuspended" style="color:#e53e3e;">—</div><div class="lbl">موقوفة</div></div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="adm-tabs">
+    <button class="adm-tab on" id="admTabPending" onclick="switchAdminTab('pending')">📋 الطلبات المعلقة</button>
+    <button class="adm-tab" id="admTabAccounts" onclick="switchAdminTab('accounts')">🏥 الحسابات النشطة</button>
+  </div>
+
+  <!-- Pending Tab -->
+  <div class="adm-pane on adm-card" id="admPanePending">
+    <table class="adm-table">
+      <thead><tr><th>المدير</th><th>الصيدلية</th><th>البريد</th><th>التاريخ</th><th>إجراء</th></tr></thead>
+      <tbody id="admPendingBody"><tr><td colspan="5" class="adm-empty">⏳ جاري التحميل...</td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- Accounts Tab -->
+  <div class="adm-pane adm-card" id="admPaneAccounts">
+    <table class="adm-table">
+      <thead><tr><th>الصيدلية</th><th>المدير</th><th>البريد</th><th>الحالة</th><th>تاريخ التسجيل</th><th>إجراء</th></tr></thead>
+      <tbody id="admAccountsBody"><tr><td colspan="6" class="adm-empty">⏳ جاري التحميل...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+</div>
+
 <!-- ══════════════════════════════════════════
      JAVASCRIPT
 ══════════════════════════════════════════ -->
@@ -2018,7 +2095,7 @@ let attChart    = null;
 //  SCREEN
 // ═══════════════════════════════════════════
 function show(id) {
-  ['scLanding','scSetup','scLoad','scLogin','scPending','scApp'].forEach(s=>{
+  ['scLanding','scSetup','scLoad','scLogin','scPending','scApp','scAdmin'].forEach(s=>{
     const el=document.getElementById(s);
     if(el){ el.classList.toggle('on', s===id); }
   });
@@ -2350,12 +2427,164 @@ async function rejectPendingManager(id, name, email) {
   toast('تم رفض طلب '+name); loadPendingRequests();
 }
 
+// ═══════════════════════════════════════════
+//  ADMIN PANEL FUNCTIONS
+// ═══════════════════════════════════════════
+function switchAdminTab(tab) {
+  document.getElementById('admTabPending').classList.toggle('on', tab==='pending');
+  document.getElementById('admTabAccounts').classList.toggle('on', tab==='accounts');
+  document.getElementById('admPanePending').classList.toggle('on', tab==='pending');
+  document.getElementById('admPaneAccounts').classList.toggle('on', tab==='accounts');
+  if (tab==='accounts') loadAdminAccounts();
+}
+
+async function loadAdminStats() {
+  try {
+    const [{data: pharmacies}, {data: pending}] = await Promise.all([
+      sb.from('pharmacies').select('id,suspended'),
+      sb.from('pending_managers').select('id,status').eq('status','pending')
+    ]);
+    const total     = pharmacies?.length || 0;
+    const suspended = pharmacies?.filter(p=>p.suspended).length || 0;
+    const active    = total - suspended;
+    document.getElementById('admStatTotal').textContent     = total;
+    document.getElementById('admStatActive').textContent    = active;
+    document.getElementById('admStatPending').textContent   = pending?.length || 0;
+    document.getElementById('admStatSuspended').textContent = suspended;
+  } catch(e) { console.error('loadAdminStats:', e); }
+}
+
+async function loadAdminPending() {
+  const body = document.getElementById('admPendingBody');
+  body.innerHTML = '<tr><td colspan="5" class="adm-empty">⏳ جاري التحميل...</td></tr>';
+  try {
+    const {data, error} = await sb.from('pending_managers').select('*').eq('status','pending').order('created_at',{ascending:false});
+    if (error) throw error;
+    if (!data || data.length === 0) {
+      body.innerHTML = '<tr><td colspan="5" class="adm-empty">✅ لا توجد طلبات معلقة</td></tr>'; return;
+    }
+    body.innerHTML = data.map(r => {
+      const date = new Date(r.created_at).toLocaleDateString('ar-EG');
+      const n=r.name.replace(/'/g,"\\'"), p=r.pharmacy_name.replace(/'/g,"\\'");
+      return `<tr>
+        <td><strong>${r.name}</strong></td>
+        <td>${r.pharmacy_name}</td>
+        <td dir="ltr" style="color:var(--text3);font-size:.8rem;">${r.email}</td>
+        <td style="color:var(--text3);font-size:.78rem;">${date}</td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="adm-btn-sm adm-btn-approve" onclick="admApprove('${r.id}','${n}','${r.email}','${p}')">✅ قبول</button>
+          <button class="adm-btn-sm adm-btn-reject"  onclick="admReject('${r.id}','${n}','${r.email}')">❌ رفض</button>
+        </td>
+      </tr>`;
+    }).join('');
+  } catch(e) { body.innerHTML = `<tr><td colspan="5" class="adm-empty" style="color:#e53e3e;">❌ ${e.message}</td></tr>`; }
+}
+
+async function loadAdminAccounts() {
+  const body = document.getElementById('admAccountsBody');
+  body.innerHTML = '<tr><td colspan="6" class="adm-empty">⏳ جاري التحميل...</td></tr>';
+  try {
+    const {data: pharmacies, error} = await sb.from('pharmacies').select('*').order('created_at',{ascending:false});
+    if (error) throw error;
+    if (!pharmacies || pharmacies.length === 0) {
+      body.innerHTML = '<tr><td colspan="6" class="adm-empty">لا توجد حسابات مسجلة</td></tr>'; return;
+    }
+    // جلب المديرين
+    const {data: admins} = await sb.from('users').select('name,email,pharmacy_id,created_at').eq('role','admin');
+    const adminMap = {};
+    (admins||[]).forEach(a => { adminMap[a.pharmacy_id] = a; });
+
+    body.innerHTML = pharmacies.map(ph => {
+      const admin = adminMap[ph.id];
+      const date  = ph.created_at ? new Date(ph.created_at).toLocaleDateString('ar-EG') : '—';
+      const susp  = ph.suspended;
+      const badge = susp
+        ? '<span class="adm-badge badge-suspended">موقوف</span>'
+        : '<span class="adm-badge badge-active">نشط</span>';
+      const phN = (ph.name||'').replace(/'/g,"\\'");
+      const uid = admin?.email||'';
+      return `<tr>
+        <td><strong>${ph.name||'—'}</strong></td>
+        <td>${admin?.name||'—'}</td>
+        <td dir="ltr" style="color:var(--text3);font-size:.78rem;">${admin?.email||'—'}</td>
+        <td>${badge}</td>
+        <td style="color:var(--text3);font-size:.78rem;">${date}</td>
+        <td style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="adm-btn-sm adm-btn-suspend" onclick="admToggleSuspend('${ph.id}',${!!susp})">${susp?'▶️ تفعيل':'⏸️ تعليق'}</button>
+          <button class="adm-btn-sm adm-btn-delete"  onclick="admDeleteAccount('${ph.id}','${phN}','${uid}')">🗑️ حذف</button>
+        </td>
+      </tr>`;
+    }).join('');
+  } catch(e) { body.innerHTML = `<tr><td colspan="6" class="adm-empty" style="color:#e53e3e;">❌ ${e.message}</td></tr>`; }
+}
+
+async function admApprove(id, name, email, pharmacyName) {
+  const token = crypto.randomUUID();
+  const {error} = await sb.from('pending_managers').update({status:'approved', approval_token:token, reviewed_at:new Date().toISOString()}).eq('id',id);
+  if (error) { toast('❌ فشل: '+error.message); return; }
+  try {
+    await ejSend(EJST_GENERIC, {
+      to_email: email,
+      email_subject: `تهانينا! طلبك تم قبوله — PharmaPro`,
+      email_body: `مرحباً ${name}،\n\nتهانينا! تم قبول طلب تسجيل صيدلية "${pharmacyName}".\n\nأكمل تسجيلك وأنشئ كلمة المرور من الرابط التالي:\n${APP_URL}?token=${token}\n\nالرابط صالح للاستخدام مرة واحدة فقط.`
+    });
+    toast('✅ تم القبول وإرسال البريد لـ '+name);
+  } catch(e) { toast('⚠️ تم القبول لكن فشل إرسال البريد'); }
+  loadAdminPending(); loadAdminStats();
+}
+
+async function admReject(id, name, email) {
+  if (!confirm(`رفض طلب ${name}؟`)) return;
+  const {error} = await sb.from('pending_managers').update({status:'rejected', reviewed_at:new Date().toISOString()}).eq('id',id);
+  if (error) { toast('❌ فشل: '+error.message); return; }
+  try {
+    await ejSend(EJST_GENERIC, {
+      to_email: email,
+      email_subject: `بخصوص طلب التسجيل — PharmaPro`,
+      email_body: `مرحباً ${name}،\n\nنأسف لإبلاغك بأنه تعذّر قبول طلب تسجيل صيدليتك في الوقت الحالي.\n\nشكراً لاهتمامك بـ PharmaPro.`
+    });
+  } catch(e) {}
+  toast('تم رفض طلب '+name); loadAdminPending(); loadAdminStats();
+}
+
+async function admToggleSuspend(pharmacyId, isSuspended) {
+  const newState = !isSuspended;
+  const {error} = await sb.from('pharmacies').update({suspended: newState}).eq('id', pharmacyId);
+  if (error) { toast('❌ فشل: '+error.message); return; }
+  toast(newState ? '⏸️ تم تعليق الحساب' : '▶️ تم تفعيل الحساب');
+  loadAdminAccounts(); loadAdminStats();
+}
+
+async function admDeleteAccount(pharmacyId, pharmacyName, adminEmail) {
+  if (!confirm(`⚠️ حذف صيدلية "${pharmacyName}" نهائياً؟\nسيتم حذف جميع البيانات والمستخدمين.`)) return;
+  try {
+    // حذف المستخدمين أولاً
+    await sb.from('users').delete().eq('pharmacy_id', pharmacyId);
+    // حذف الصيدلية
+    const {error} = await sb.from('pharmacies').delete().eq('id', pharmacyId);
+    if (error) throw error;
+    // حذف سجلات pending_managers للإيميل
+    if (adminEmail) await sb.from('pending_managers').update({status:'deleted'}).eq('email', adminEmail);
+    toast('🗑️ تم حذف الحساب نهائياً');
+    loadAdminAccounts(); loadAdminStats();
+  } catch(e) { toast('❌ فشل الحذف: '+e.message); }
+}
+
+// ═══════════════════════════════════════════
+//  SEND EMPLOYEE INVITE (dynamic code)
+// ═══════════════════════════════════════════
 async function sendEmployeeInvite() {
   const empEmail = document.getElementById('empInviteEmail')?.value.trim();
   if (!empEmail) { toast('أدخل بريد الموظف'); return; }
   try {
+    // توليد كود جديد في كل مرة
+    const newCode = Math.random().toString(36).substring(2,8).toUpperCase();
+    if (me?.pharmacy_id) {
+      await sb.from('pharmacies').update({invite_code: newCode}).eq('id', me.pharmacy_id);
+      me.invite_code = newCode;
+    }
     const invPharm = me?.pharmacy_name||pharmName;
-    const invCode  = me?.invite_code||'——';
+    const invCode  = newCode||me?.invite_code||'——';
     await ejSend(EJST_GENERIC, {
       to_email: empEmail,
       email_subject: `دعوة للانضمام إلى ${invPharm} — PharmaPro`,
@@ -2429,6 +2658,14 @@ async function onAuth(user) {
         me.pharmacy_name = pharmRow.name;
         me.invite_code   = pharmRow.invite_code || '';
       }
+    }
+    // ── System admin → dedicated admin panel ──
+    if (user.email && user.email.toLowerCase() === SYSTEM_ADMIN_EMAIL.toLowerCase()) {
+      show('scAdmin');
+      document.getElementById('admSubtitle').textContent = 'مرحباً، ' + (userRow?.name || 'أدمن');
+      loadAdminStats();
+      loadAdminPending();
+      return;
     }
     await loadUsers(); // يُحمَّل للجميع لمعرفة أدوار المستخدمين
     buildApp();
