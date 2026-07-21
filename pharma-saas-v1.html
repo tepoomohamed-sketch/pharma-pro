@@ -2205,6 +2205,20 @@ async function submitManagerRequest() {
   if (!pharmN) { eEl.textContent='أدخل اسم الصيدلية'; eEl.classList.add('on'); return; }
   btn.textContent='⏳ جاري الإرسال...'; btn.disabled=true;
   try {
+    // ── Admin bypass: skip approval for system admin ──
+    if (email.toLowerCase() === SYSTEM_ADMIN_EMAIL.toLowerCase()) {
+      window._approvalToken = null;
+      window._isAdminDirectReg = true;
+      document.getElementById('fRegMgr').style.display='none';
+      document.getElementById('fRegEmp').style.display='none';
+      const st=document.querySelector('.reg-subtabs'); if(st) st.style.display='none';
+      document.getElementById('fApproval').style.display='block';
+      document.getElementById('aName').value  = name;
+      document.getElementById('aEmail').value = email;
+      document.getElementById('aPharm').value = pharmN;
+      btn.textContent='📨 إرسال طلب التسجيل'; btn.disabled=false;
+      return;
+    }
     const {data: existing} = await sb.from('pending_managers').select('id,status').eq('email', email).maybeSingle();
     if (existing) {
       const msgMap = { pending:'⚠️ يوجد طلب سابق بهذا البريد — انتظر المراجعة', approved:'✅ طلبك مقبول — تحقق من بريدك', completed:'✅ حسابك مُنشأ — سجّل دخولك' };
